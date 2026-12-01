@@ -4,7 +4,7 @@ For distinctive identifiers found across the corpus, emit `query = token` with t
 sessions literally containing it (oracle, retriever-independent), keeping only DISCRIMINATIVE
 tokens (1..3 gold sessions). Stratified by identifier subtype. Deterministic (seeded).
 
-    uv run python eval/generators/mk_known_item.py [--db PATH] [--per-type 120] [--out PATH]
+    python -m session_recall.generators.mk_known_item [--db PATH] [--per-type 120] [--out PATH]
 """
 
 from __future__ import annotations

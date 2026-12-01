@@ -5,7 +5,7 @@ Two kinds, both verified absent by the substring oracle:
 - near_miss: a real discriminative identifier perturbed by one char (the hardest abstention
   case — looks almost real). These exercise calibrated abstention, not just off-topic rejection.
 
-    uv run python eval/generators/mk_negatives.py [--db PATH] [--n 150] [--out PATH]
+    python -m session_recall.generators.mk_negatives [--db PATH] [--n 150] [--out PATH]
 """
 
 from __future__ import annotations

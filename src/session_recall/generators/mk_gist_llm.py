@@ -6,7 +6,7 @@ session (parent-collapsed). Labels have some noise (a topic may recur across ses
 noise cancels in an off-vs-on A/B, and the set is a far better semantic probe than the 8
 hand-labeled golds. Deterministic sampling; fully offline.
 
-    uv run python eval/generators/mk_gist_llm.py --n 150 [--model qwen2.5:3b] [--out PATH]
+    python -m session_recall.generators.mk_gist_llm --n 150 [--model qwen2.5:3b] [--out PATH]
 """
 
 from __future__ import annotations

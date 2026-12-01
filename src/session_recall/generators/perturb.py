@@ -4,7 +4,7 @@ Each transform keeps the gold label, so the metric delta vs the clean set measur
 to how people actually mis-type/half-remember identifiers: case changes, a one-char typo
 (trigram-tolerance test), truncation to a prefix, and wrapping the token in a sentence.
 
-    uv run python eval/generators/perturb.py --in eval/corpus/known_item.toml \
+    python -m session_recall.generators.perturb --in eval/corpus/known_item.toml \
         --out eval/corpus/perturbations.toml [--per-query 2]
 """
 
