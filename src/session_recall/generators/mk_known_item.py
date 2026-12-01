@@ -14,10 +14,10 @@ import random
 from collections import defaultdict
 from pathlib import Path
 
-from common import TYPED_PATTERNS, extract_typed_tokens, gold_sessions_for_token
-
-from session_recall import store as S
 from session_recall.config import settings
+from session_recall.index import store as S
+
+from .common import TYPED_PATTERNS, extract_typed_tokens, gold_sessions_for_token
 
 
 def _emit_toml(queries: list[dict]) -> str:

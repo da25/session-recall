@@ -16,8 +16,8 @@ import hashlib
 import os
 from dataclasses import dataclass
 
+from ..config import settings
 from . import embed as E
-from .config import settings
 from .parse import Round
 
 # Provenance: bump when the chunking contract changes (round→chunk mapping, split threshold,

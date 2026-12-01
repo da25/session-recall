@@ -1,55 +1,35 @@
-# eval/ — the session-recall evaluation program
+# eval/ — retrieval evaluation
 
-Two kinds of eval, both runnable offline against your local index. See
-`docs/RESEARCH-AND-DECISIONS.md` §30 for rationale and the latest numbers, and
-`.playground/research/06-evaluation-program.md` for the deep-research prompt behind it.
+Measures retrieval quality against query sets whose correct answer (which session) is known.
+See [`SCHEMA.md`](SCHEMA.md) for the query-set format and `../docs/RESEARCH-AND-DECISIONS.md`
+§30 for the rationale and numbers.
 
-## Scored query sets
+## Query sets
+- `fixtures/sample.toml` — a tiny **synthetic** set (fake queries + ids), committed. A working
+  template, and a zero-data smoke:
+  `python -m session_recall.evaluate --set eval/fixtures/sample.toml`.
+- `golden.toml`, `corpus/*.toml` — the real sets. **Gitignored** — they're derived from your
+  *private, local* session index, so they live only on your machine. Generate them first:
+  ```bash
+  python -m session_recall.generators.mk_known_item --per-type 100   # exact-identifier queries
+  python -m session_recall.generators.mk_negatives  --n 150          # synthetic + near-miss negatives
+  python -m session_recall.generators.perturb       --per-query 2    # robustness perturbations
+  python -m session_recall.generators.mk_gist_llm   --n 150          # semantic/gist (local LLM)
+  ```
 
-> **These sets are gitignored and not shipped** — they're derived from your *private, local*
-> session index, so they live only on your machine. Generate them locally with the commands
-> below before running `session-recall eval`.
-
-- `golden.toml` — small, hand-curated graded set (the trusted dev set).
-- `corpus/*.toml` — large, **auto-generated, self-labeled** sets. Ground truth comes from a
-  substring oracle over the index (never from the retriever under test); gold is an
-  *equivalence set* (subagent→parent collapsed, forks merged) so dedup/attribution score as
-  correct.
-- `fixtures/sample.toml` — a tiny **synthetic** fixture (fake queries, fake session ids,
-  committed) that documents the `[[query]]` schema and lets a smoke-level
-  `session-recall eval --set eval/fixtures/sample.toml` run in CI without any real data.
-
-Regenerate (safe to re-run; deterministic, seeded):
-
+## Run (from the repo root, so it finds `eval/golden.toml` + `eval/corpus/`)
 ```bash
-uv run python eval/generators/mk_known_item.py --per-type 100   # exact-identifier queries
-uv run python eval/generators/mk_negatives.py  --n 150          # synthetic + near-miss negatives
-uv run python eval/generators/perturb.py       --per-query 2    # robustness perturbations
-uv run python eval/generators/mk_gist_llm.py   --n 150          # semantic/gist (local qwen2.5:3b)
+python -m session_recall.evaluate --corpus                 # golden + corpus
+python -m session_recall.evaluate --corpus --split test    # frozen release-gate split
+python -m session_recall.evaluate --set <file.toml>
 ```
+Reports Recall@k / MRR / nDCG / Pool@k + abstention AUROC with bootstrap CIs; exits non-zero
+below the pool-recall gate (≥ 0.90), so it slots into CI.
 
-Run:
-
+## Invariant + operational suite
+Properties that must hold regardless of ranking scores — pin→#1, determinism, dedup
+soundness, subagent attribution, cascade integrity, prune, local-only egress, … — are the
+tool's tests:
 ```bash
-session-recall eval                 # curated golden set only
-session-recall eval --corpus        # golden + every corpus/*.toml (Recall@k / MRR / nDCG /
-                                    # Pool@k + abstention AUROC + bootstrap 95% CIs)
-session-recall eval --set path/to/custom.toml
+uv run pytest tests/
 ```
-
-Set schema (`[[query]]` tables): `text`, `cohort` (`family:subtype`), `expect` (list of
-session ids/prefixes — the equivalence set; `[]` = negative).
-
-## Invariant + operational suites
-
-Properties that must hold regardless of ranking scores, plus pipeline oracles. These live in
-the package (`session_recall/checks.py`) so they ship with the tool:
-
-```bash
-session-recall check            # pin→#1 · determinism · dedup soundness · subagent attribution
-                                # · scope-empty-not-error · migration · provenance · chunk hash
-                                # stability · parse monotonic
-```
-
-Exit non-zero on any failure, so both commands slot into a CI/pre-release gate
-(current gate: Pool Recall@50 ≥ 0.90).

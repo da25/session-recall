@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import httpx
 
-from .config import settings
+from ..config import settings
 
 DIM = settings.embed_dim
 

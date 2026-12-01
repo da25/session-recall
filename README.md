@@ -52,7 +52,7 @@ session-recall search "<query>" [--json] [-k N] [--since YYYY-MM-DD] [--project 
 session-recall show <session|prefix> [--round N | --rounds N-M] [--json]
 ```
 
-(Dev-only, not part of the end-user tool: `python -m session_recall.dev eval|check`.)
+(Dev/quality — not shipped as end-user commands: `python -m session_recall.evaluate` for eval, `uv run pytest tests/` for the invariant suite.)
 
 The agent loop: `search --json` (find) → `show --round N` (read) → reason. `search` without
 `--json` prints a table plus a `resume` command per hit.

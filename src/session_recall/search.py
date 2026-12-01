@@ -20,8 +20,8 @@ from array import array
 
 import sqlite_vec
 
-from . import embed as E
 from .config import settings
+from .index import embed as E
 
 _ID_PATTERNS = [
     re.compile(r"[0-9a-f]{6,}", re.I),  # UUID fragment / SHA / hex

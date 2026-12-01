@@ -16,11 +16,11 @@ from pathlib import Path
 
 import sqlite_vec
 
+from ..config import settings
+from ..log import get_logger
 from . import embed as E
 from . import store as S
 from .chunk import CHUNKER_VERSION, Chunk, round_to_chunks
-from .config import settings
-from .log import get_logger
 from .parse import PARSER_VERSION, parse_session
 
 log = get_logger("ingest")

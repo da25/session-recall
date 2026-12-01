@@ -113,7 +113,7 @@ def ingest(
 ) -> None:
     """Index sessions incrementally (new/changed only)."""
     _log.configure(level=log_level)
-    from .ingest import run_ingest
+    from .index.ingest import run_ingest
 
     stats = run_ingest(db, files or None, batch_size=batch_size)
     for w in stats.get("provenance_warnings", []):
@@ -184,7 +184,7 @@ def search(
     to scope to a set and get round-level results (which EXCHANGE in those sessions)."""
     import json as _json
 
-    from . import store as S
+    from .index import store as S
     from .search import attach_context, resolve_sessions, route, search_scoped
     from .search import search as do_search
 
@@ -300,8 +300,8 @@ def status(
     """Show the index 'cursor' vs Claude Code's current sessions (how stale / what's pending)."""
     import json as _json
 
-    from . import store as S
-    from .ingest import scan_status
+    from .index import store as S
+    from .index.ingest import scan_status
 
     conn = S.connect(db)
     st = scan_status(conn)
@@ -335,7 +335,7 @@ def doctor(
     """Preflight health check: ollama, embed model, sqlite-vec, index integrity + freshness."""
     import json as _json
 
-    from .doctor import run_doctor
+    from .index.doctor import run_doctor
 
     report = run_doctor(db)
     if json_out:
@@ -366,7 +366,7 @@ def show(
     """Read a found session's clean rounds (the 'read' step: search → show → reason)."""
     import json as _json
 
-    from . import store as S
+    from .index import store as S
     from .search import show_session
 
     conn = S.connect(db)

@@ -11,10 +11,10 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
+from ..config import settings
 from . import embed as E
 from . import store as S
 from .chunk import CHUNKER_VERSION
-from .config import settings
 from .parse import PARSER_VERSION
 
 _MAC_SQLITE_HINT = (

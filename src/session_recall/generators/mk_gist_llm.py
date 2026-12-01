@@ -18,8 +18,8 @@ from pathlib import Path
 
 import httpx
 
-from session_recall import store as S
 from session_recall.config import settings
+from session_recall.index import store as S
 
 _PROMPT = (
     "A developer sent this message while working in a coding session:\n\n"

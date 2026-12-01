@@ -15,10 +15,10 @@ import random
 import string
 from pathlib import Path
 
-from common import extract_typed_tokens, token_absent
-
-from session_recall import store as S
 from session_recall.config import settings
+from session_recall.index import store as S
+
+from .common import extract_typed_tokens, token_absent
 
 _HEX = "0123456789abcdef"
 

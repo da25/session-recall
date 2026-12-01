@@ -2,13 +2,11 @@
 of ranking scores, plus pipeline oracles. Complements the scored query sets: these catch
 correctness bugs that averaged metrics hide. Every check is defensive and reports pass/fail.
 
-    uv run python eval/suites/checks.py [--db PATH]
-    # or: session-recall check
+    uv run pytest tests/
 """
 
 from __future__ import annotations
 
-import argparse
 import contextlib
 import io
 import os
@@ -16,8 +14,10 @@ import re
 import tempfile
 from pathlib import Path
 
-from session_recall import store as S
+import pytest
+
 from session_recall.config import settings
+from session_recall.index import store as S
 
 _UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)
 
@@ -205,7 +205,7 @@ def op_prune_deleted(conn) -> dict:
     (idempotent). Proves the index can reconcile files removed from disk."""
     import shutil
 
-    from session_recall.ingest import run_ingest
+    from session_recall.index.ingest import run_ingest
 
     row = conn.execute(
         """SELECT source_path, count(*) n FROM chunks WHERE is_sidechain=0
@@ -228,10 +228,11 @@ def op_prune_deleted(conn) -> dict:
         after = c.execute("SELECT count(*) FROM chunks").fetchone()[0]
         nf = c.execute("SELECT count(*) FROM files").fetchone()[0]
         nv = c.execute("SELECT count(*) FROM vec_chunks").fetchone()[0]
+    idem = r2["files_removed"] == 0
     ok = (before > 0 and after == 0 and nf == 0 and nv == 0
-          and r1["chunks_removed"] == before and r2["files_removed"] == 0)
+          and r1["chunks_removed"] == before and idem)
     return _c("prune: deleted file → rows gone", ok,
-              f"before={before} after={after} files={nf} vec={nv} idempotent={r2['files_removed'] == 0}")
+              f"before={before} after={after} files={nf} vec={nv} idempotent={idem}")
 
 
 def op_migration_fresh(conn) -> dict:
@@ -252,9 +253,9 @@ def op_provenance_present(conn) -> dict:
 
 def op_content_hash_stable(conn) -> dict:
     """Re-chunking the same session twice yields identical content_hashes (determinism)."""
-    from session_recall.chunk import round_to_chunks
-    from session_recall.ingest import discover
-    from session_recall.parse import parse_session
+    from session_recall.index.chunk import round_to_chunks
+    from session_recall.index.ingest import discover
+    from session_recall.index.parse import parse_session
 
     files = discover(include_subagents=False)
     if not files:
@@ -266,8 +267,8 @@ def op_content_hash_stable(conn) -> dict:
 
 
 def op_parse_monotonic(conn) -> dict:
-    from session_recall.ingest import discover
-    from session_recall.parse import parse_session
+    from session_recall.index.ingest import discover
+    from session_recall.index.parse import parse_session
 
     files = discover(include_subagents=False)
     if not files:
@@ -282,7 +283,7 @@ def op_incremental_equals_batch(conn) -> dict:
     """The core append-only promise: ingesting files all-at-once vs one-then-the-next yields
     the identical searchable state (same chunks). Builds two throwaway DBs from the 2 smallest
     sessions and compares chunk identity. (Embeds a few chunks; logs suppressed.)"""
-    from session_recall.ingest import run_ingest
+    from session_recall.index.ingest import run_ingest
 
     # pick 2 SMALL BUT NON-EMPTY sessions (fewest chunks ≥2) from the live index, by source path
     rows = conn.execute(
@@ -357,17 +358,12 @@ def run_checks(db: Path) -> dict:
     return {"overall": worst, "checks": checks}
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--db", type=Path, default=settings.db_path)
-    a = ap.parse_args()
-    rep = run_checks(a.db)
-    for c in rep["checks"]:
-        glyph = "✓" if c["status"] == "ok" else "✗"
-        print(f"  {glyph} {c['name']}  —  {c['detail']}")
-    print(f"\noverall: {rep['overall']}")
-    raise SystemExit(0 if rep["overall"] == "ok" else 1)
+@pytest.fixture(scope="session")
+def conn():
+    return S.connect(settings.db_path)
 
 
-if __name__ == "__main__":
-    main()
+@pytest.mark.parametrize("check", CHECKS, ids=lambda f: f.__name__)
+def test_invariant(check, conn):
+    result = check(conn)
+    assert result["status"] == "ok", f"{result['name']}: {result['detail']}"
