@@ -1,0 +1,28 @@
+# python / uv
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+
+# the index is rebuildable from the raw .jsonl corpus — never commit it (it is large
+# and derived); same for its WAL/SHM sidecars
+index*.db
+index*.db-wal
+index*.db-shm
+*.db
+
+# secrets / local overrides / logs
+.env
+.logs/
+
+# local-only scratch & research findings (summarized in docs/)
+.playground/
+
+# eval sets are derived from the LOCAL (private) session corpus — regenerate locally, never commit
+eval/golden.toml
+eval/corpus/*.toml

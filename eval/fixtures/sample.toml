@@ -1,0 +1,38 @@
+# Synthetic fixture — FAKE queries against FAKE session ids. Safe to commit (no real data).
+#
+# Purpose:
+#   1. document the [[query]] schema (so the format is self-explanatory), and
+#   2. let a smoke-level eval run in CI without anyone's real sessions:
+#        session-recall eval --set eval/fixtures/sample.toml
+#
+# The real eval sets (golden.toml, corpus/*.toml) are derived from your PRIVATE local session
+# index — they are generated locally and gitignored, never committed. See eval/README.md.
+#
+# Schema — each [[query]] table has:
+#   text    = the search query string
+#   cohort  = "family:subtype" label, for grouping rows in the report
+#   expect  = list of session-id prefixes that count as correct (the equivalence set).
+#             An empty list [] marks a NEGATIVE query (nothing should match).
+#
+# Note: these fake `expect` ids won't match your real index, so scores here are meaningless —
+# the fixture exercises the harness and documents the format; it is not a benchmark.
+
+[[query]]
+text = "how do we handle flaky network calls with retries and backoff"
+cohort = "gist:semantic"
+expect = ["aaaaaaaa"]
+
+[[query]]
+text = "the LruCache eviction policy class"
+cohort = "known_item:code-concept"
+expect = ["bbbbbbbb"]
+
+[[query]]
+text = "7f3a9c21"
+cohort = "known_item:exact-id"
+expect = ["cccccccc"]
+
+[[query]]
+text = "best sourdough starter hydration ratio"
+cohort = "negative:off-topic"
+expect = []

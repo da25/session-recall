@@ -1,0 +1,23 @@
+# session-recall configuration (example).
+# Copy to ~/.session-recall/config.toml and edit. Every key is optional; omitted keys fall
+# back to code defaults. Precedence: env (SESSION_RECALL_*) > .env > this file > defaults.
+# CLI flags override per-invocation. Relocate the whole app home with SESSION_RECALL_HOME.
+
+# --- operational ---
+# ollama_url = "http://localhost:11434"
+# embed_model = "embeddinggemma-2:270m"   # swap for the bake-off, e.g. "qwen3-embedding:0.6b"
+# embed_dim = 768                          # MUST match the model (768 EG2 / 1024 Qwen3-0.6b)
+# embed_batch_size = 32
+# embed_timeout = 120.0
+# projects_dir = "~/.claude/projects"      # where Claude Code stores session transcripts
+# db_path = "~/.session-recall/index.db"   # default; or set SESSION_RECALL_HOME to move everything
+
+# --- quality knobs (the golden-eval sweeps these; change deliberately) ---
+# max_embed_chars = 4096   # oversized-round split threshold (~1,024 tokens)
+# rrf_k = 60               # Reciprocal Rank Fusion constant
+# pool = 30                # per-lane candidate depth before fusion
+# pin_bonus = 1.0          # exact-identifier pin weight
+
+# NOTE: changing embed_model/embed_dim/prompt_version re-embeds (new fingerprint); point
+# db_path at a fresh file for a bake-off so vectors from different models never mix (the
+# store refuses to open an index whose fingerprint differs from the current config).
