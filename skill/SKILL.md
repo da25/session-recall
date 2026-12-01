@@ -14,7 +14,7 @@ description: >
 session-recall search --json "<what you're looking for>"
 ```
 
-Use `--json` when you will reason over results programmatically; omit it for a human-readable table. Options: `-k N` (count), `--since YYYY-MM-DD`, `--project <substr>`, `--exclude <id-prefix>` (repeatable), `--fuzzy`, `--json`.
+**Always pass `--json`.** You reason over the output programmatically — the tool's human-readable table is for a person, not for you; never use non-JSON output. Options: `-k N` (count), `--since YYYY-MM-DD`, `--project <substr>`, `--exclude <id-prefix>` (repeatable), `--fuzzy`.
 
 Phrase the query the way you'd *describe* the thing (gist works); when you remember an exact token (a UUID, `ClassName`, `path/to/file.ts`, `PR 786`), include it verbatim — the lexical lane pins exact matches to the top.
 
@@ -38,7 +38,7 @@ The tool returns a **generous ranked pool** of candidate sessions — it does no
 
 ```bash
 session-recall show <session_id|prefix> --round <N> --json   # read the exact matched round
-session-recall show <session_id|prefix> --rounds <N-M>       # read a span for context
+session-recall show <session_id|prefix> --rounds <N-M> --json # read a span for context
 session-recall search "<subtopic>" --session <id> [--session <id2> …] --json
             # SCOPED semantic search: rank the ROUNDS inside one session (or a set) by
             # relevance — the drill-down for "I found session X; now find the exchange about Y"
@@ -61,9 +61,9 @@ To **read** a found session's content, use `show` (above) — straight from the 
 The index updates only when invoked — it is not auto-synced. To see how far it lags:
 
 ```bash
-session-recall status            # or --json: new / changed / removed since last ingest
+session-recall status --json     # new / changed / removed since last ingest
 ```
 
 If the user asks about **very recent** work and `status` shows pending sessions, run `session-recall ingest` (incremental — only new/changed, a few seconds). The user's *current* in-progress session normally shows as `changed` (it grows as you talk) — expected.
 
-If a search errors or returns nothing sensible and you suspect the environment (ollama down, model not pulled, a Python whose SQLite can't load `sqlite-vec`, a stale/corrupt index), run `session-recall doctor` (add `--json`) — a one-shot preflight that reports each of those with an actionable fix, and warns when the index's chunker/parser/model provenance drifted from the current build (→ re-ingest).
+If a search errors or returns nothing sensible and you suspect the environment (ollama down, model not pulled, a Python whose SQLite can't load `sqlite-vec`, a stale/corrupt index), run `session-recall doctor --json` — a one-shot preflight that reports each of those with an actionable fix, and warns when the index's chunker/parser/model provenance drifted from the current build (→ re-ingest).
