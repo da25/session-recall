@@ -50,8 +50,9 @@ session-recall status                       # how stale is the index (new/change
 session-recall ingest                       # (re)index — incremental, only new/changed sessions
 session-recall search "<query>" [--json] [-k N] [--since YYYY-MM-DD] [--project <substr>]
 session-recall show <session|prefix> [--round N | --rounds N-M] [--json]
-session-recall eval                         # retrieval quality on a golden query set
 ```
+
+(Dev-only, not part of the end-user tool: `python -m session_recall.dev eval|check`.)
 
 The agent loop: `search --json` (find) → `show --round N` (read) → reason. `search` without
 `--json` prints a table plus a `resume` command per hit.
